@@ -182,36 +182,81 @@ export function DashboardOverviewSkeleton() {
 
 export function ChatHistorySkeleton() {
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-6 animate-in fade-in-50 duration-300">
-      <div className="flex justify-between items-center">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-4 w-28" />
+    <div className="w-full max-w-6xl mx-auto min-w-0 flex flex-col gap-3 sm:gap-4 h-[calc(100dvh-10rem-env(safe-area-inset-bottom))] sm:h-[calc(100dvh-10.5rem-env(safe-area-inset-bottom))] md:h-[calc(100dvh-7rem)] lg:h-[calc(100dvh-8rem)] min-h-[26rem] animate-in fade-in-50 duration-300">
+      {/* Page Header */}
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between shrink-0">
+        <div className="space-y-1.5">
+          <Skeleton className="h-7 sm:h-8 w-40" />
+          <Skeleton className="hidden sm:block h-4 w-72 max-w-full" />
+        </div>
+        <Skeleton className="h-4 w-44" />
       </div>
 
-      <div className="space-y-4">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden bg-white dark:bg-neutral-900 shadow-sm">
-            <div className="bg-neutral-50 dark:bg-neutral-950 px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 flex flex-wrap justify-between items-center gap-2">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-neutral-400 dark:text-neutral-600" />
-                <Skeleton className="h-4 w-36" />
-              </div>
-              <div className="flex items-center gap-2">
-                <Skeleton className="h-5 w-20 rounded-full" />
-                <Skeleton className="h-5 w-16 rounded-full" />
-                <Skeleton className="h-3.5 w-28" />
-              </div>
-            </div>
-            <div className="p-4 space-y-2.5">
-              <div className="flex justify-end">
-                <Skeleton className="h-11 w-2/3 sm:w-2/5 rounded-lg" />
-              </div>
-              <div className="flex justify-start">
-                <Skeleton className="h-14 w-3/4 sm:w-1/2 rounded-lg" />
-              </div>
+      {/* Master-Detail Split Inbox Card */}
+      <div className="flex-1 min-h-0 flex rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden">
+        {/* Left Pane Skeleton: Session List */}
+        <div className="flex flex-col min-h-0 w-full lg:w-[270px] xl:w-[320px] 2xl:w-[350px] lg:shrink-0 lg:border-r border-neutral-200 dark:border-neutral-800">
+          <div className="p-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/60 space-y-2.5 shrink-0">
+            <Skeleton className="h-9 w-full rounded-lg" />
+            <div className="flex items-center gap-1.5">
+              <Skeleton className="h-6 w-12 rounded-full" />
+              <Skeleton className="h-6 w-16 rounded-full" />
+              <Skeleton className="h-6 w-16 rounded-full" />
+              <Skeleton className="h-6 w-18 rounded-full" />
             </div>
           </div>
-        ))}
+          <div className="flex-1 min-h-0 overflow-hidden divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="px-3.5 py-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Skeleton className="h-4 w-3/5" />
+                  <Skeleton className="h-3 w-12 shrink-0" />
+                </div>
+                <Skeleton className="h-3.5 w-full" />
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <Skeleton className="h-4 w-16 rounded-full" />
+                    <Skeleton className="h-4 w-14 rounded-full" />
+                  </div>
+                  <Skeleton className="h-3 w-10" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Pane Skeleton: Active Thread */}
+        <div className="hidden lg:flex flex-1 min-w-0 min-h-0 flex-col bg-neutral-50/40 dark:bg-neutral-950/30">
+          <div className="px-5 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 space-y-2 shrink-0">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="h-4 w-4 text-neutral-400 dark:text-neutral-600" />
+              <Skeleton className="h-5 w-52" />
+            </div>
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="h-5 w-16 rounded-full" />
+              <Skeleton className="h-3.5 w-32" />
+            </div>
+          </div>
+          <div className="flex-1 p-5 space-y-4 overflow-hidden">
+            <div className="flex flex-col items-end gap-1.5">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-12 w-3/5 rounded-2xl rounded-tr-sm" />
+            </div>
+            <div className="flex flex-col items-start gap-1.5">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-20 w-3/4 rounded-2xl rounded-tl-sm" />
+            </div>
+            <div className="flex flex-col items-end gap-1.5">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-10 w-1/2 rounded-2xl rounded-tr-sm" />
+            </div>
+            <div className="flex flex-col items-start gap-1.5">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-16 w-2/3 rounded-2xl rounded-tl-sm" />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

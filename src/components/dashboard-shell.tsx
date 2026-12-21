@@ -50,7 +50,7 @@ export function DashboardShell({
   };
 
   return (
-    <div className="flex flex-col h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-sans transition-colors duration-300 overflow-hidden">
+    <div className="flex flex-col h-dvh bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-sans transition-colors duration-300 overflow-hidden">
       {/* Top Fixed Header Bar */}
       <header className="h-16 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 transition-colors z-30">
         {/* Left Side: Brand Logo (Icon + App Name + Company Name on All Screen Sizes) */}
@@ -84,7 +84,7 @@ export function DashboardShell({
       </header>
 
       {/* Main Workspace Body (Desktop Left Sidebar Navigation + Main Content) */}
-      <div className="flex-1 flex min-w-0 h-[calc(100vh-4rem)] overflow-hidden">
+      <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
         {/* Desktop Persistent / Collapsible Left Sidebar Navigation */}
         <aside
           className={cn(
