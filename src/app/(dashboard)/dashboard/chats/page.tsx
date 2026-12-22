@@ -250,7 +250,19 @@ export default function ChatHistoryPage() {
       .then((formatted) => {
         if (!cancelled) {
           setChats(formatted);
-          setSelectedId((prev) => prev ?? formatted[0]?.id ?? null);
+          const requestedSessionId =
+            typeof window !== "undefined"
+              ? new URLSearchParams(window.location.search).get("session")
+              : null;
+          const matchingRequested = requestedSessionId
+            ? formatted.find((c) => c.id === requestedSessionId)
+            : null;
+          if (matchingRequested) {
+            setSelectedId(matchingRequested.id);
+            setMobileShowThread(true);
+          } else {
+            setSelectedId((prev) => prev ?? formatted[0]?.id ?? null);
+          }
         }
       })
       .catch((err) => {
