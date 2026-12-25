@@ -2,14 +2,21 @@ import React from "react";
 import Link from "next/link";
 import { Bot } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { appMode } from "@/config/app-mode";
 
 export function Footer() {
+  const showMarketing = appMode.features.marketing;
+  const showPricing = showMarketing && appMode.features.billing;
+
   return (
     <footer className="bg-white dark:bg-neutral-950 border-t border-neutral-200 dark:border-neutral-800 py-12 md:py-16 text-xs text-neutral-500 dark:text-neutral-400 mt-auto transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
         {/* Column 1: Brand Info */}
         <div className="space-y-4 md:col-span-1">
-          <Link href="/" className="flex items-center space-x-2 text-neutral-900 dark:text-white font-bold font-display text-sm">
+          <Link
+            href={showMarketing ? "/" : "/login"}
+            className="flex items-center space-x-2 text-neutral-900 dark:text-white font-bold font-display text-sm"
+          >
             <div className="w-6 h-6 rounded bg-brand-600 flex items-center justify-center">
               <Bot className="w-3.5 h-3.5 text-white" />
             </div>
@@ -24,26 +31,32 @@ export function Footer() {
         <div className="md:col-span-2">
           <h5 className="font-bold text-neutral-900 dark:text-white uppercase tracking-wider mb-4">Quick Links</h5>
           <ul className="grid grid-cols-2 sm:grid-cols-4 gap-y-2.5 gap-x-4">
-            <li>
-              <Link href="/#features" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                Features
-              </Link>
-            </li>
-            <li>
-              <Link href="/#how-it-works" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                How It Works
-              </Link>
-            </li>
-            <li>
-              <Link href="/pricing" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                Pricing
-              </Link>
-            </li>
-            <li>
-              <Link href="/#faq" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                FAQs
-              </Link>
-            </li>
+            {showMarketing && (
+              <>
+                <li>
+                  <Link href="/#features" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                    Features
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#how-it-works" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                    How It Works
+                  </Link>
+                </li>
+                {showPricing && (
+                  <li>
+                    <Link href="/pricing" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                      Pricing
+                    </Link>
+                  </li>
+                )}
+                <li>
+                  <Link href="/#faq" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                    FAQs
+                  </Link>
+                </li>
+              </>
+            )}
             {siteConfig.links.contact && (
               <li>
                 <a

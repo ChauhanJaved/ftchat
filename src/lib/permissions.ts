@@ -1,10 +1,13 @@
+import { appMode } from "@/config/app-mode";
+
 export type UserRole = 'owner' | 'admin' | 'member';
 
 /**
  * Checks if a given role has permission to manage billing, subscriptions, and plans.
- * Only workspace Owners can manage billing.
+ * Only workspace Owners can manage billing, and only when billing is enabled.
  */
 export function canManageBilling(role?: UserRole | string | null): boolean {
+  if (!appMode.features.billing) return false;
   return role === 'owner';
 }
 

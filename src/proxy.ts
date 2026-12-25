@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/auth-helpers-nextjs";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { appMode } from "@/config/app-mode";
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   let response = NextResponse.next({
     request: {
       headers: req.headers,
@@ -35,6 +36,20 @@ export async function middleware(req: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = req.nextUrl;
+
+  // In self-hosted mode (marketing disabled), route root directly into the app
+  if (!appMode.features.marketing && pathname === "/") {
+    const redirectUrl = req.nextUrl.clone();
+    redirectUrl.pathname = user ? "/dashboard" : "/login";
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  // Block billing settings route when billing is disabled
+  if (!appMode.features.billing && pathname.startsWith("/dashboard/settings/billing")) {
+    const redirectUrl = req.nextUrl.clone();
+    redirectUrl.pathname = "/dashboard";
+    return NextResponse.redirect(redirectUrl);
+  }
 
   // Define paths that require authentication
   const protectedPaths = ["/dashboard", "/onboarding", "/pending-approval", "/admin"];

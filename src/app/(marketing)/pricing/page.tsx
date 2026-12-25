@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { appMode } from "@/config/app-mode";
 import {
   JsonLd,
   getSoftwareAppJsonLd,
@@ -11,45 +13,56 @@ import { PLAN_DEFINITIONS } from "@/lib/plans";
 
 export const dynamic = "force-static";
 
-export const metadata: Metadata = {
-  title: "Pricing Plans & Tiers",
-  description:
-    "Simple, transparent pricing for AI support chatbots. Start free with 100 messages/month, or scale up with Starter ($29/mo), Pro ($79/mo), & Business ($249/mo).",
-  alternates: {
-    canonical: "/pricing",
-  },
-  openGraph: {
-    title: `Pricing Plans & Tiers — ${siteConfig.name} AI Support Assistant`,
-    description:
-      "Simple, transparent pricing for AI support chatbots. Choose from Free, Starter ($29/mo), Pro ($79/mo), and Business ($249/mo) tiers.",
-    url: "/pricing",
-    siteName: siteConfig.name,
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.name} Pricing Plans`,
-        type: "image/png",
+const pricingEnabled = appMode.features.marketing && appMode.features.billing;
+
+export const metadata: Metadata = pricingEnabled
+  ? {
+      title: "Pricing Plans & Tiers",
+      description:
+        "Simple, transparent pricing for AI support chatbots. Start free with 100 messages/month, or scale up with Starter ($29/mo), Pro ($79/mo), & Business ($249/mo).",
+      alternates: {
+        canonical: "/pricing",
       },
-    ],
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    ...(siteConfig.social.twitterHandle
-      ? {
-          site: siteConfig.social.twitterHandle,
-          creator: siteConfig.social.twitterHandle,
-        }
-      : {}),
-    title: `Pricing Plans & Tiers — ${siteConfig.name}`,
-    description: "Simple, transparent pricing for AI support chatbots.",
-    images: ["/twitter-image.png"],
-  },
-};
+      openGraph: {
+        title: `Pricing Plans & Tiers — ${siteConfig.name} AI Support Assistant`,
+        description:
+          "Simple, transparent pricing for AI support chatbots. Choose from Free, Starter ($29/mo), Pro ($79/mo), and Business ($249/mo) tiers.",
+        url: "/pricing",
+        siteName: siteConfig.name,
+        images: [
+          {
+            url: "/og-image.png",
+            width: 1200,
+            height: 630,
+            alt: `${siteConfig.name} Pricing Plans`,
+            type: "image/png",
+          },
+        ],
+        type: "website",
+      },
+      twitter: {
+        card: "summary_large_image",
+        ...(siteConfig.social.twitterHandle
+          ? {
+              site: siteConfig.social.twitterHandle,
+              creator: siteConfig.social.twitterHandle,
+            }
+          : {}),
+        title: `Pricing Plans & Tiers — ${siteConfig.name}`,
+        description: "Simple, transparent pricing for AI support chatbots.",
+        images: ["/twitter-image.png"],
+      },
+    }
+  : {
+      title: siteConfig.name,
+      robots: { index: false, follow: false },
+    };
 
 export default function PricingPage() {
+  if (!pricingEnabled) {
+    notFound();
+  }
+
   const breadcrumbs = [
     { name: "Home", item: "/" },
     { name: "Pricing", item: "/pricing" },

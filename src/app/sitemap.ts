@@ -1,7 +1,12 @@
 import { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import { appMode } from "@/config/app-mode";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (!appMode.features.marketing) {
+    return [];
+  }
+
   const baseUrl = siteConfig.url;
   const lastModified = new Date();
 
@@ -12,12 +17,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1.0,
     },
-    {
-      url: `${baseUrl}/pricing`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
+    ...(appMode.features.billing
+      ? [
+          {
+            url: `${baseUrl}/pricing`,
+            lastModified,
+            changeFrequency: "weekly" as const,
+            priority: 0.9,
+          },
+        ]
+      : []),
     {
       url: `${baseUrl}/login`,
       lastModified,

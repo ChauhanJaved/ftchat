@@ -3,13 +3,18 @@
 import { useTransition } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Calendar, ChevronDown, Loader2 } from "lucide-react";
+import { appMode } from "@/config/app-mode";
 import type { DashboardRange, WidgetSummary } from "@/lib/dashboard-analytics";
 import { cn } from "@/lib/utils";
 
 const RANGE_OPTIONS: { value: DashboardRange; label: string; shortLabel: string }[] = [
   { value: "7d", label: "7 Days", shortLabel: "7D" },
   { value: "30d", label: "30 Days", shortLabel: "30D" },
-  { value: "cycle", label: "Billing Cycle", shortLabel: "Cycle" },
+  {
+    value: "cycle",
+    label: appMode.features.billing ? "Billing Cycle" : "This Month",
+    shortLabel: appMode.features.billing ? "Cycle" : "Month",
+  },
 ];
 
 interface OverviewControlsProps {

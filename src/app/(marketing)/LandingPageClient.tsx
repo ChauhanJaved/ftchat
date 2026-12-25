@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
+import { marketingConfig } from "@/config/marketing";
+import { PLAN_DEFINITIONS } from "@/config/plans.config";
 import {
   Sparkles,
   Upload,
@@ -108,84 +110,36 @@ export function LandingPageClient() {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
   };
 
-  const plans = [
-    {
-      name: "Starter",
-      description: "Perfect for side projects and validating your initial customer FAQs.",
-      priceMonthly: 0,
-      priceYearly: 0,
-      features: [
-        "1 AI Chatbot widget",
-        "Up to 5 documents (PDF, MD, TXT)",
-        "100 chat messages / month",
-        "Standard semantic search accuracy",
-        `${siteConfig.name} branding on widget`,
-        "Community support access"
-      ],
-      cta: "Get Started Free",
-      popular: false,
-      href: "/signup"
-    },
-    {
-      name: "Pro",
-      description: "Our most popular tier. Ideal for growing software teams and customer desks.",
-      priceMonthly: 49,
-      priceYearly: 39,
-      features: [
-        "5 AI Chatbot widgets",
-        "Unlimited document ingestion",
-        "Website URL Crawler (auto-sync)",
-        "2,000 chat messages / month",
-        "Custom styling (remove branding)",
-        "Conversation logs & analytics dashboard",
-        "Priority email support (24h)"
-      ],
-      cta: "Start Free Trial",
-      popular: true,
-      href: "/signup"
-    },
-    {
-      name: "Enterprise",
-      description: "For high-volume sites needing human-in-the-loop and dedicated resources.",
-      priceMonthly: 199,
-      priceYearly: 159,
-      features: [
-        "Unlimited AI Chatbot widgets",
-        "Unlimited document ingestion & crawl URLs",
-        "10,000 chat messages / month",
-        "Smart human handoff workflow",
-        "AI-suggested content gaps report",
-        "Dedicated API key access",
-        "Dedicated account manager & SLA support"
-      ],
-      cta: "Contact Sales",
-      popular: false,
-      href: "/signup"
-    }
-  ];
+  const planCtaMap: Record<string, string> = {
+    free: "Get Started Free",
+    starter: "Start Starter Plan",
+    pro: "Start Pro Plan",
+    business: "Get Business Plan",
+  };
 
-  const faqs = [
-    {
-      q: "Which file formats are supported for document ingestion?",
-      a: `${siteConfig.name} supports PDF files, Markdown (.md), plaintext (.txt), and Word documents (.docx). Additionally, we provide an automatic URL web crawler that scraps, cleans, and segments content directly from public documentation links.`
-    },
-    {
-      q: "Can I customize the look and feel of the widget?",
-      a: "Yes! On our Pro and Enterprise plans, you can fully match the chatbot widget with your brand. Customize the accent color, launcher icon, header text, welcome prompt, and avatar to make the assistant blend seamlessly into your product."
-    },
-    {
-      q: "How does the 'human-in-the-loop' handoff work?",
-      a: "If the AI widget encounters a question it cannot answer with high confidence (or if the user requests human support), it displays a contact form. This triggers a ticket that goes straight to your team dashboard or hooks into your support email address."
-    },
-    {
-      q: "Is my customer data secure?",
-      a: `Absolutely. Security is central to ${siteConfig.name}. All document contents are stored inside isolated Supabase databases with Row Level Security (RLS) policies. We do not use your proprietary documents to train public foundational LLM models.`
-    },
-    {
-      q: "What happens if I exceed my monthly message limits?",
-      a: "If you approach your limit, we'll notify you. We offer soft limits so your service isn't abruptly cut off, giving you a grace period to upgrade. Additional message packages can also be purchased on demand."
-    }
-  ];
+  const plans = Object.values(PLAN_DEFINITIONS).map((plan) => {
+    const annualFullPrice = plan.priceMonthly * 12;
+    const yearlySavings = Math.max(0, annualFullPrice - plan.priceYearly);
+    const effectiveMonthlyWhenYearly =
+      plan.priceYearly > 0 ? Math.round((plan.priceYearly / 12) * 100) / 100 : 0;
+
+    return {
+      id: plan.id,
+      name: plan.name,
+      description: plan.description,
+      priceMonthly: plan.priceMonthly,
+      priceYearlyMonthly: effectiveMonthlyWhenYearly,
+      priceYearlyTotal: plan.priceYearly,
+      yearlySavings,
+      features: plan.featureHighlights,
+      badge: plan.badge,
+      popular: plan.id === "pro",
+      cta: planCtaMap[plan.id] || `Choose ${plan.name}`,
+      href: "/signup",
+    };
+  });
+
+  const faqs = marketingConfig.faqs;
 
   return (
     <>
@@ -760,50 +714,50 @@ export function LandingPageClient() {
               }`}
             >
               <span>Yearly Billing</span>
-              <span className="absolute -top-4 -right-8 bg-brand-600 text-white text-[8px] font-bold px-2 py-0.5 rounded-full shadow">
-                Save 20%
+              <span className="absolute -top-4 -right-10 bg-brand-600 text-white text-[8px] font-bold px-2 py-0.5 rounded-full shadow whitespace-nowrap">
+                2 Months Free
               </span>
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-          {plans.map((plan, idx) => {
-            const displayPrice = isYearly ? plan.priceYearly : plan.priceMonthly;
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          {plans.map((plan) => {
+            const displayPrice = isYearly ? plan.priceYearlyMonthly : plan.priceMonthly;
             return (
               <div
-                key={idx}
+                key={plan.id}
                 className={`bg-white dark:bg-neutral-900 rounded-xl border relative flex flex-col justify-between transition-all duration-300 overflow-hidden ${
                   plan.popular
-                    ? "border-brand-500 dark:border-brand-500 shadow-lg ring-1 ring-brand-500 scale-100 md:scale-[1.03] z-10"
+                    ? "border-brand-500 dark:border-brand-500 shadow-lg ring-1 ring-brand-500 z-10"
                     : "border-neutral-200 dark:border-neutral-800 shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700"
                 }`}
               >
-                {plan.popular && (
+                {plan.badge && (
                   <div className="absolute top-0 right-0 bg-brand-500 text-white text-[10px] font-bold tracking-wider px-3.5 py-1 rounded-bl-lg uppercase">
-                    Most Popular
+                    {plan.badge}
                   </div>
                 )}
 
-                <div className="p-6 md:p-8 flex-1">
+                <div className="p-6 flex-1">
                   <h3 className="text-xl font-bold font-display text-neutral-950 dark:text-white">
                     {plan.name}
                   </h3>
-                  <p className="text-neutral-500 dark:text-neutral-400 text-xs mt-2 leading-relaxed">
+                  <p className="text-neutral-500 dark:text-neutral-400 text-xs mt-2 leading-relaxed min-h-[36px]">
                     {plan.description}
                   </p>
                   
                   <div className="mt-6 flex items-baseline text-neutral-900 dark:text-white">
-                    <span className="text-4xl font-extrabold font-display tracking-tight">
-                      ${displayPrice}
+                    <span className="text-3xl font-extrabold font-display tracking-tight">
+                      ${displayPrice.toFixed(displayPrice % 1 === 0 ? 0 : 2)}
                     </span>
                     <span className="text-neutral-500 dark:text-neutral-400 text-xs font-medium ml-1.5">
                       / month
                     </span>
                   </div>
-                  {isYearly && plan.priceMonthly > 0 && (
+                  {isYearly && plan.yearlySavings > 0 && (
                     <span className="text-[10px] text-brand-600 dark:text-brand-400 font-semibold block mt-1">
-                      Billed annually (save ${ (plan.priceMonthly - plan.priceYearly) * 12 }/yr)
+                      Billed ${plan.priceYearlyTotal.toLocaleString()}/yr (save ${plan.yearlySavings.toLocaleString()}/yr)
                     </span>
                   )}
 
@@ -865,7 +819,7 @@ export function LandingPageClient() {
                     className="w-full flex items-center justify-between text-left p-5 text-sm font-bold text-neutral-900 dark:text-white focus:outline-none"
                     aria-expanded={isOpen}
                   >
-                    <span>{faq.q}</span>
+                    <span>{faq.question}</span>
                     <ChevronDown className={`w-4 h-4 text-neutral-400 transition-transform duration-200 shrink-0 ml-4 ${
                       isOpen ? "rotate-180 text-brand-600 dark:text-brand-400" : ""
                     }`} />
@@ -874,7 +828,7 @@ export function LandingPageClient() {
                     isOpen ? "max-h-[200px]" : "max-h-0"
                   }`}>
                     <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300 p-5 pt-0 border-t border-neutral-100/50 dark:border-neutral-800/50">
-                      {faq.a}
+                      {faq.answer}
                     </p>
                   </div>
                 </div>

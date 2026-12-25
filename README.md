@@ -23,6 +23,24 @@ FTChat is an open-source, multi-tenant AI support assistant that lets businesses
 
 ---
 
+## Deployment Modes (Self-Hosted vs. SaaS)
+
+The same open-source codebase supports both personal/team self-hosting and running a full multi-tenant SaaS:
+
+| Mode | Env setting | Behavior |
+| --- | --- | --- |
+| **Self-Hosted** *(default)* | `NEXT_PUBLIC_APP_MODE=self_hosted` | Redirects `/` straight to `/dashboard` or `/login`, disables marketing pages & billing UI, hides FastSpring setup, unlocks all features, and sets unlimited quotas (`-1`). |
+| **SaaS** | `NEXT_PUBLIC_APP_MODE=saas` | Enables the marketing landing page (`/`), `/pricing`, `/dashboard/settings/billing`, FastSpring checkout, and plan quota enforcement. |
+
+You can also toggle each capability independently with `NEXT_PUBLIC_ENABLE_MARKETING`, `NEXT_PUBLIC_ENABLE_BILLING`, and `NEXT_PUBLIC_ENABLE_QUOTAS` (see [src/config/app-mode.ts](src/config/app-mode.ts)).
+
+If you launch your own SaaS, customize these files:
+- **Branding & URLs:** [src/config/site.ts](src/config/site.ts) (or `NEXT_PUBLIC_*` env vars)
+- **Plans, prices & quotas:** [src/config/plans.config.ts](src/config/plans.config.ts)
+- **Marketing FAQs/copy:** [src/config/marketing.ts](src/config/marketing.ts)
+
+---
+
 ## Configuration & Self-Hosting
 
 All brand-specific, deployment-specific, and secret values are centralized so you can white-label or self-host the app without hunting through components:
@@ -30,7 +48,7 @@ All brand-specific, deployment-specific, and secret values are centralized so yo
 ### 1. App Branding & Links (`src/config/site.ts` or `.env`)
 
 - Edit [src/config/site.ts](src/config/site.ts) directly **or** set `NEXT_PUBLIC_*` variables in `.env` (`.env` overrides take precedence).
-- Configurable fields include app name, tagline, description, base URL, assistant default name, support name/email, company name/URL, legal/social links, and FastSpring storefront settings.
+- Configurable fields include app name, tagline, description, base URL, assistant default name, support name/email, company name/URL, legal/social links, and optional FastSpring storefront settings.
 
 ### 2. Next.js Environment Variables
 
@@ -40,11 +58,11 @@ Copy the template and fill in your credentials and branding:
 cp .env.example .env
 ```
 
-See [.env.example](.env.example) for every available variable (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, AI keys, Turnstile site key, and `NEXT_PUBLIC_*` branding/FastSpring settings).
+See [.env.example](.env.example) for every available variable (`NEXT_PUBLIC_APP_MODE`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, AI keys, Turnstile site key, and `NEXT_PUBLIC_*` branding/optional FastSpring settings).
 
 ### 3. Supabase Edge Function Secrets
 
-Supabase Edge Functions run in Deno independently of Next.js, so email and billing secrets must be configured in Supabase:
+Supabase Edge Functions run in Deno independently of Next.js, so email and optional billing secrets must be configured in Supabase:
 
 ```bash
 cp supabase/functions/.env.example supabase/functions/.env
@@ -57,8 +75,10 @@ supabase secrets set --env-file supabase/functions/.env
 ```
 
 Key secrets in [supabase/functions/.env.example](supabase/functions/.env.example):
-- **Email (`send-email`):** `RESEND_API_KEY`, `APP_NAME`, `SUPPORT_NAME`, `SUPPORT_EMAIL`, `RESEND_FROM_EMAIL`, `RESEND_REPLY_TO_EMAIL`, `ADMIN_NOTIFICATION_EMAIL`, `APP_URL`
-- **Billing (`fastspring-subscription`, `fastspring-webhook`):** `FASTSPRING_API_USERNAME`, `FASTSPRING_API_PASSWORD`, `FASTSPRING_HMAC_SECRET`, `FASTSPRING_PRODUCT_PREFIX`
+- **Required — Email (`send-email`):** `RESEND_API_KEY`, `APP_NAME`, `SUPPORT_NAME`, `SUPPORT_EMAIL`, `RESEND_FROM_EMAIL`, `RESEND_REPLY_TO_EMAIL`, `ADMIN_NOTIFICATION_EMAIL`, `APP_URL`
+- **Optional — Billing (`fastspring-subscription`, `fastspring-webhook`, only needed in SaaS mode):** `FASTSPRING_API_USERNAME`, `FASTSPRING_API_PASSWORD`, `FASTSPRING_HMAC_SECRET`, `FASTSPRING_PRODUCT_PREFIX`
+
+> Self-hosters only need to deploy `send-email` and can skip the `fastspring-*` Edge Functions and secrets.
 
 ### 4. Bot Protection (Cloudflare Turnstile)
 
