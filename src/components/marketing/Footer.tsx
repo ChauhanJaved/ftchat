@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bot } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { appMode } from "@/config/app-mode";
+import { GitHubIcon } from "@/components/icons/github-icon";
 
 export function Footer() {
   const showMarketing = appMode.features.marketing;
@@ -25,6 +26,17 @@ export function Footer() {
           <p className="leading-relaxed text-neutral-500 dark:text-neutral-400 max-w-sm">
             {siteConfig.description}
           </p>
+          {siteConfig.links.github && (
+            <a
+              href={siteConfig.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition-colors"
+            >
+              <GitHubIcon className="w-4 h-4" />
+              <span>Open Source on GitHub</span>
+            </a>
+          )}
         </div>
 
         {/* Column 2: Quick Links (Header menu links + Contact, Log In, Sign Up) */}
@@ -43,6 +55,11 @@ export function Footer() {
                     How It Works
                   </Link>
                 </li>
+                <li>
+                  <Link href="/#deployment-modes" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                    Cloud &amp; Self-Host
+                  </Link>
+                </li>
                 {showPricing && (
                   <li>
                     <Link href="/pricing" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
@@ -56,6 +73,18 @@ export function Footer() {
                   </Link>
                 </li>
               </>
+            )}
+            {siteConfig.links.github && (
+              <li>
+                <a
+                  href={siteConfig.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+                >
+                  GitHub
+                </a>
+              </li>
             )}
             {siteConfig.links.contact && (
               <li>

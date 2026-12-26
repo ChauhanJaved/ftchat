@@ -19,9 +19,12 @@ import {
   Monitor,
   Check,
   ChevronDown,
+  Server,
+  ExternalLink,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { appMode } from "@/config/app-mode";
+import { GitHubIcon } from "@/components/icons/github-icon";
 import {
   Sheet,
   SheetContent,
@@ -57,6 +60,12 @@ export function Header() {
           label: "How It Works",
           href: isHomePage ? "#how-it-works" : "/#how-it-works",
           icon: Zap,
+          isActive: false,
+        },
+        {
+          label: "Hosting",
+          href: isHomePage ? "#deployment-modes" : "/#deployment-modes",
+          icon: Server,
           isActive: false,
         },
         ...(showPricing
@@ -127,6 +136,12 @@ export function Header() {
             >
               How It Works
             </Link>
+            <Link
+              href={isHomePage ? "#deployment-modes" : "/#deployment-modes"}
+              className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+            >
+              Hosting
+            </Link>
             {showPricing && (
               <Link
                 href="/pricing"
@@ -149,7 +164,19 @@ export function Header() {
         )}
 
         {/* Desktop Action Buttons & Theme Toggle */}
-        <div className="hidden md:flex items-center space-x-3">
+        <div className="hidden md:flex items-center space-x-2.5">
+          {siteConfig.links.github && (
+            <a
+              href={siteConfig.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="View source code on GitHub"
+              title="View on GitHub"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+            >
+              <GitHubIcon className="w-[18px] h-[18px]" />
+            </a>
+          )}
           <ThemeToggle />
           <Link href="/login">
             <Button
@@ -222,6 +249,24 @@ export function Header() {
                       </Link>
                     );
                   })}
+
+                  {siteConfig.links.github && (
+                    <a
+                      href={siteConfig.links.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-between p-3 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-neutral-950 dark:hover:text-white transition-colors"
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div className="p-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400">
+                          <GitHubIcon className="w-4 h-4" />
+                        </div>
+                        <span>GitHub Repo</span>
+                      </div>
+                      <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
+                    </a>
+                  )}
 
                   {/* Mode Selector Item with Expandable Submenu */}
                   <div className="pt-1">

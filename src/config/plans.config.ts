@@ -50,9 +50,9 @@ export const PLAN_DEFINITIONS: Record<PlanId, PlanDefinition> = {
     },
     featureHighlights: [
       "100 AI Messages / month",
-      "2 Uploaded Documents",
+      "2 Uploaded Documents (PDF, DOCX, MD, TXT)",
       "1 Widget & 1 Team Seat",
-      `${siteConfig.name} Branding on widget`,
+      `Powered by ${siteConfig.name} badge`,
     ],
   },
   starter: {
@@ -77,15 +77,15 @@ export const PLAN_DEFINITIONS: Record<PlanId, PlanDefinition> = {
       "2,000 AI Messages / month",
       "10 Uploaded Documents",
       "1 Widget & 2 Team Seats",
-      "Basic Usage Analytics",
-      "Standard AI Response Speed",
+      "Chat History & Source Citations",
+      "Usage Analytics Dashboard",
     ],
   },
   pro: {
     id: "pro",
     name: "Pro",
     badge: "Most Popular",
-    description: "For growing businesses wanting web crawling and live handoff.",
+    description: "For growing businesses needing URL ingestion, multiple widgets, and white-labeling.",
     priceMonthly: 79,
     priceYearly: 790, // $65.83/mo (save $158/yr)
     quotas: {
@@ -102,11 +102,11 @@ export const PLAN_DEFINITIONS: Record<PlanId, PlanDefinition> = {
     },
     featureHighlights: [
       "10,000 AI Messages / month",
-      "50 Documents or Website Crawler",
+      "50 Documents & URL Web Ingestion",
       "3 Widgets & 5 Team Seats",
-      "Human Handoff & Escalation",
+      "Allowed Domains Security",
       `Remove "Powered by ${siteConfig.name}"`,
-      "Unanswered Question Insights",
+      "Usage & Citation Analytics",
     ],
   },
   business: {
@@ -129,11 +129,11 @@ export const PLAN_DEFINITIONS: Record<PlanId, PlanDefinition> = {
     },
     featureHighlights: [
       "40,000 AI Messages / month",
-      "Unlimited Documents & Crawler",
+      "Unlimited Documents & URL Web Ingestion",
       "Unlimited Widgets & 15 Team Seats",
-      "Human Handoff & Escalation",
+      "Allowed Domains Security",
       "White-label Widget Branding",
-      "Priority Support & Custom Tuning",
+      "Role-Based Team Access & Priority Support",
     ],
   },
 };

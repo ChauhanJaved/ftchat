@@ -10,23 +10,24 @@ import {
   getBreadcrumbJsonLd,
 } from "@/components/seo/JsonLd";
 import { PLAN_DEFINITIONS } from "@/lib/plans";
+import { GitHubIcon } from "@/components/icons/github-icon";
 
 export const dynamic = "force-static";
 
 const pricingEnabled = appMode.features.marketing && appMode.features.billing;
 
+const pricingDescription = `Simple, transparent pricing for ${siteConfig.name} Cloud SaaS. Start free with ${PLAN_DEFINITIONS.free.quotas.monthly_messages} messages/month, or scale up with Starter ($${PLAN_DEFINITIONS.starter.priceMonthly}/mo), Pro ($${PLAN_DEFINITIONS.pro.priceMonthly}/mo), and Business ($${PLAN_DEFINITIONS.business.priceMonthly}/mo).`;
+
 export const metadata: Metadata = pricingEnabled
   ? {
       title: "Pricing Plans & Tiers",
-      description:
-        "Simple, transparent pricing for AI support chatbots. Start free with 100 messages/month, or scale up with Starter ($29/mo), Pro ($79/mo), & Business ($249/mo).",
+      description: pricingDescription,
       alternates: {
         canonical: "/pricing",
       },
       openGraph: {
         title: `Pricing Plans & Tiers — ${siteConfig.name} AI Support Assistant`,
-        description:
-          "Simple, transparent pricing for AI support chatbots. Choose from Free, Starter ($29/mo), Pro ($79/mo), and Business ($249/mo) tiers.",
+        description: pricingDescription,
         url: "/pricing",
         siteName: siteConfig.name,
         images: [
@@ -49,7 +50,7 @@ export const metadata: Metadata = pricingEnabled
             }
           : {}),
         title: `Pricing Plans & Tiers — ${siteConfig.name}`,
-        description: "Simple, transparent pricing for AI support chatbots.",
+        description: `Start free or scale with Cloud SaaS plans, or self-host ${siteConfig.name} for free from GitHub.`,
         images: ["/twitter-image.png"],
       },
     }
@@ -79,7 +80,7 @@ export default function PricingPage() {
             Simple, Transparent Pricing
           </h1>
           <p className="mt-4 text-lg text-neutral-600 dark:text-neutral-300">
-            Turn your knowledge base into an embeddable AI widget. Scale seamlessly as your traffic grows.
+            Sign up for instant Cloud SaaS hosting, or self-host the open-source codebase on your own infrastructure with unlimited quotas.
           </p>
         </div>
 
@@ -217,6 +218,43 @@ export default function PricingPage() {
                 Get Business Plan
               </Button>
             </Link>
+          </div>
+        </div>
+
+        {/* Self-Hosted & Managed Setup Callout */}
+        <div className="max-w-6xl mx-auto mt-12 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div className="space-y-1.5 max-w-2xl">
+            <h2 className="text-lg font-bold font-display text-neutral-950 dark:text-white">
+              Prefer Self-Hosting for Full Data Privacy?
+            </h2>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              Run {siteConfig.name} in <code className="text-xs px-1.5 py-0.5 rounded bg-neutral-200/70 dark:bg-neutral-800 font-mono">self_hosted</code> mode on your own servers with unlimited quotas and no subscription fees — or ask {siteConfig.company.name || siteConfig.name} to set it up for you.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+            {siteConfig.links.github && (
+              <a
+                href={siteConfig.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button variant="outline" className="w-full sm:w-auto text-xs gap-2">
+                  <GitHubIcon className="w-4 h-4" />
+                  <span>View on GitHub</span>
+                </Button>
+              </a>
+            )}
+            {siteConfig.links.contact && (
+              <a
+                href={siteConfig.links.contact}
+                target={siteConfig.links.contact.startsWith("mailto:") ? undefined : "_blank"}
+                rel={siteConfig.links.contact.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+              >
+                <Button className="w-full sm:w-auto bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 text-white text-xs">
+                  Request Self-Hosting Service
+                </Button>
+              </a>
+            )}
           </div>
         </div>
       </div>

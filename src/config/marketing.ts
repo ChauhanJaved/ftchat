@@ -15,27 +15,31 @@ export interface MarketingFaqItem {
 export const marketingConfig = {
   faqs: [
     {
-      question: "Which file formats are supported for document ingestion?",
-      answer: `${siteConfig.name} supports PDF files, Markdown (.md), plaintext (.txt), and Word documents (.docx). Additionally, we provide an automatic URL web crawler that scraps, cleans, and segments content directly from public documentation links.`,
+      question: "Which file formats and sources are supported?",
+      answer: `${siteConfig.name} supports PDF, Word (.docx), Markdown (.md), and plaintext (.txt) files up to 10 MB per file. You can also paste any public documentation URL to extract, chunk, and index its content into your knowledge base on demand.`,
     },
     {
-      question: "Can I customize the look and feel of the widget?",
+      question: "Can I self-host FTChat instead of using the hosted cloud?",
+      answer: `Yes. ${siteConfig.name} is open source on GitHub and supports two deployment modes: use our managed Cloud SaaS to sign up and create widgets instantly with zero server setup, or self-host the codebase on your own infrastructure with full data control and unlimited self-hosted quotas. If you want self-hosted privacy without managing deployment yourself, ${siteConfig.company.name || siteConfig.name} also offers a self-hosting setup service.`,
+    },
+    {
+      question: "How can I customize the chat widget?",
       answer:
-        "Yes! On our Pro and Enterprise plans, you can fully match the chatbot widget with your brand. Customize the accent color, launcher icon, header text, welcome prompt, and avatar to make the assistant blend seamlessly into your product.",
+        "From your dashboard you can customize the bot name, welcome message, input placeholder, primary color, light or dark theme, screen position, and custom system prompt. You can also scope each widget to all documents or specific files, restrict which domains can embed it, and remove the \"Powered by\" badge on Pro and Business plans.",
     },
     {
-      question: "How does the 'human-in-the-loop' handoff work?",
+      question: "How does the AI stay grounded in my documentation?",
       answer:
-        "If the AI widget encounters a question it cannot answer with high confidence (or if the user requests human support), it displays a contact form. This triggers a ticket that goes straight to your team dashboard or hooks into your support email address.",
+        "Every document and ingested URL is split into semantic chunks and stored as vector embeddings using pgvector. When a visitor asks a question, relevant passages are retrieved and cited directly alongside the answer so you can verify sources in both the widget and your chat history inbox.",
     },
     {
-      question: "Is my customer data secure?",
-      answer: `Absolutely. Security is central to ${siteConfig.name}. All document contents are stored inside isolated Supabase databases with Row Level Security (RLS) policies. We do not use your proprietary documents to train public foundational LLM models.`,
+      question: "Is my data isolated and secure?",
+      answer: `Yes. In Cloud SaaS mode, workspaces run on multi-tenant Supabase Postgres with Row Level Security (RLS), optional two-factor authentication (2FA), role-based team permissions, and widget domain allowlists. For strict privacy or compliance needs, you can self-host ${siteConfig.name} inside your own environment.`,
     },
     {
-      question: "What happens if I exceed my monthly message limits?",
+      question: "How do plans and billing work?",
       answer:
-        "If you approach your limit, we'll notify you. We offer soft limits so your service isn't abruptly cut off, giving you a grace period to upgrade. Additional message packages can also be purchased on demand.",
+        "On Cloud SaaS, you can start on the Free Trial with no credit card required and upgrade, switch billing intervals, or manage your subscription anytime via FastSpring. When you self-host in self_hosted mode, billing is disabled and all features and quotas are unlocked.",
     },
   ] satisfies MarketingFaqItem[],
 };

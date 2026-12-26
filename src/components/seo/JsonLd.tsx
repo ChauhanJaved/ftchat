@@ -1,5 +1,6 @@
 import React from "react";
 import { siteConfig } from "@/config/site";
+import { PLAN_DEFINITIONS } from "@/config/plans.config";
 
 interface JsonLdProps {
   data: Record<string, unknown> | Array<Record<string, unknown>>;
@@ -39,41 +40,29 @@ export function getOrganizationJsonLd() {
  */
 export function getSoftwareAppJsonLd() {
   const baseUrl = siteConfig.url;
+  const planList = Object.values(PLAN_DEFINITIONS);
+  const prices = planList.map((p) => p.priceMonthly);
+
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: siteConfig.name,
     operatingSystem: "All",
     applicationCategory: "BusinessApplication",
+    ...(siteConfig.links.github ? { codeRepository: siteConfig.links.github } : {}),
     offers: {
       "@type": "AggregateOffer",
       priceCurrency: "USD",
-      lowPrice: "0",
-      highPrice: "149",
-      offerCount: "3",
-      offers: [
-        {
-          "@type": "Offer",
-          name: "Free Plan",
-          price: "0",
-          priceCurrency: "USD",
-          description: "1 Chatbot, 3 Documents, 50 AI chats per month",
-        },
-        {
-          "@type": "Offer",
-          name: "Pro Plan",
-          price: "49",
-          priceCurrency: "USD",
-          description: "3 Chatbots, 50 Documents, 1,000 AI chats per month, URL crawling",
-        },
-        {
-          "@type": "Offer",
-          name: "Business Plan",
-          price: "149",
-          priceCurrency: "USD",
-          description: "Unlimited Chatbots, 500 Documents, 10,000 AI chats per month, API access",
-        },
-      ],
+      lowPrice: String(Math.min(...prices)),
+      highPrice: String(Math.max(...prices)),
+      offerCount: String(planList.length),
+      offers: planList.map((plan) => ({
+        "@type": "Offer",
+        name: plan.name,
+        price: String(plan.priceMonthly),
+        priceCurrency: "USD",
+        description: plan.description,
+      })),
     },
     description: siteConfig.description,
     url: baseUrl,

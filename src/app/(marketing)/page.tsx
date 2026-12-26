@@ -16,16 +16,16 @@ export const dynamic = "force-static";
 
 export const metadata: Metadata = appMode.features.marketing
   ? {
-      title: "Turn Your Docs into an Instant AI Support Agent",
+      title: "Open-Source AI Support Chatbot for Your Docs",
       description:
-        "Upload PDFs, Markdown, TXT files or crawl documentation URLs to generate an embeddable, customizable RAG AI customer support chat widget in minutes.",
+        "Upload PDF, DOCX, Markdown, or TXT files and ingest documentation URLs to deploy an embeddable, cited RAG AI chat widget. Use our hosted cloud or self-host for full privacy.",
       alternates: {
         canonical: "/",
       },
       openGraph: {
-        title: `${siteConfig.name} — Instant AI Support Chatbot for Your Website`,
+        title: `${siteConfig.name} — Open-Source AI Support Chatbot for Your Website`,
         description:
-          "Upload docs or crawl website URLs. Deliver accurate, cited RAG AI customer support with seamless human handoff.",
+          "Turn your docs into an embeddable, cited AI chat widget. Sign up for instant Cloud SaaS hosting or self-host on your own infrastructure.",
         url: "/",
         siteName: siteConfig.name,
         images: [
@@ -33,7 +33,7 @@ export const metadata: Metadata = appMode.features.marketing
             url: "/og-image.png",
             width: 1200,
             height: 630,
-            alt: `${siteConfig.name} — Instant AI Support Chatbot from Your Knowledge Base`,
+            alt: `${siteConfig.name} — Open-Source AI Support Chatbot`,
             type: "image/png",
           },
         ],
@@ -47,9 +47,9 @@ export const metadata: Metadata = appMode.features.marketing
               creator: siteConfig.social.twitterHandle,
             }
           : {}),
-        title: `${siteConfig.name} — Instant AI Support Chatbot from Your Docs`,
+        title: `${siteConfig.name} — Open-Source AI Support Chatbot`,
         description:
-          "Upload docs or crawl website URLs. Deliver accurate, cited RAG AI customer support.",
+          "Upload docs or ingest URLs to launch a cited RAG chat widget. Hosted cloud SaaS or self-hosted open source.",
         images: ["/twitter-image.png"],
       },
     }
