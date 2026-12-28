@@ -105,7 +105,7 @@ export function Header() {
     <header className="border-b border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md sticky top-0 z-50 transition-colors duration-300">
       <div className="container mx-auto px-6 py-4 flex items-center justify-between">
         {/* Brand Logo */}
-        <Link href={showMarketing ? "/" : "/login"} className="flex items-center space-x-3 group">
+        <Link href={showMarketing ? "/" : "/login"} className="flex items-center space-x-3 group shrink-0">
           <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-brand-600 to-ai-500 flex items-center justify-center shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
             <Bot className="w-5 h-5 text-white" />
           </div>
@@ -123,7 +123,7 @@ export function Header() {
 
         {/* Desktop Navigation */}
         {showMarketing && (
-          <nav className="hidden md:flex items-center space-x-8 text-sm font-medium text-neutral-600 dark:text-neutral-300">
+          <nav className="hidden lg:flex items-center space-x-6 xl:space-x-8 text-sm font-medium text-neutral-600 dark:text-neutral-300 whitespace-nowrap">
             <Link
               href={isHomePage ? "#features" : "/#features"}
               className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
@@ -164,7 +164,7 @@ export function Header() {
         )}
 
         {/* Desktop Action Buttons & Theme Toggle */}
-        <div className="hidden md:flex items-center space-x-2.5">
+        <div className="hidden lg:flex items-center space-x-2.5 shrink-0">
           {siteConfig.links.github && (
             <a
               href={siteConfig.links.github}
@@ -197,8 +197,8 @@ export function Header() {
           </Link>
         </div>
 
-        {/* Mobile View Toggle & Sheet Menu */}
-        <div className="md:hidden flex items-center">
+        {/* Mobile & Tablet View Toggle & Sheet Menu */}
+        <div className="lg:hidden flex items-center">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger
               aria-label="Toggle navigation menu"
