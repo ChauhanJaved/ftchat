@@ -20,8 +20,14 @@ function LoginFormContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const nextParam = searchParams.get("next");
+  const redirectedFrom = searchParams.get("redirectedFrom");
 
-  const targetNext = nextParam || (token ? `/accept-invite?token=${token}` : null);
+  const rawTarget =
+    nextParam || redirectedFrom || (token ? `/accept-invite?token=${token}` : null);
+  const targetNext =
+    rawTarget && rawTarget.startsWith("/") && !rawTarget.startsWith("//")
+      ? rawTarget
+      : null;
 
   const supabase = createBrowserSupabaseClient();
 

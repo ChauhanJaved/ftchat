@@ -25,6 +25,7 @@ import {
 import { siteConfig } from "@/config/site";
 import { appMode } from "@/config/app-mode";
 import { GitHubIcon } from "@/components/icons/github-icon";
+import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 import {
   Sheet,
   SheetContent,
@@ -37,11 +38,33 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileThemeOpen, setMobileThemeOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const { theme, setTheme, resolvedTheme } = useTheme();
   const pathname = usePathname();
 
   useEffect(() => {
     setMounted(true);
+    const supabase = createBrowserSupabaseClient();
+    let active = true;
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (active) {
+        setIsAuthenticated(Boolean(session));
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) {
+        setIsAuthenticated(Boolean(session));
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const isHomePage = pathname === "/";
@@ -105,7 +128,7 @@ export function Header() {
     <header className="border-b border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md sticky top-0 z-50 transition-colors duration-300">
       <div className="container mx-auto px-6 py-4 flex items-center justify-between">
         {/* Brand Logo */}
-        <Link href={showMarketing ? "/" : "/login"} className="flex items-center space-x-3 group shrink-0">
+        <Link href={showMarketing ? "/" : mounted && isAuthenticated ? "/dashboard" : "/login"} className="flex items-center space-x-3 group shrink-0">
           <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-brand-600 to-ai-500 flex items-center justify-center shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
             <Bot className="w-5 h-5 text-white" />
           </div>
@@ -178,23 +201,37 @@ export function Header() {
             </a>
           )}
           <ThemeToggle />
-          <Link href="/login">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-neutral-600 dark:text-neutral-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-medium"
-            >
-              Log In
-            </Button>
-          </Link>
-          <Link href="/signup">
-            <Button
-              size="sm"
-              className="bg-brand-600 hover:bg-brand-700 text-white font-medium shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-brand-500/10"
-            >
-              Get Started Free
-            </Button>
-          </Link>
+          {mounted && isAuthenticated ? (
+            <Link href="/dashboard">
+              <Button
+                size="sm"
+                className="bg-brand-600 hover:bg-brand-700 text-white font-medium shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-brand-500/10"
+              >
+                Go to Dashboard
+                <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+              </Button>
+            </Link>
+          ) : (
+            <>
+              <Link href="/login">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-neutral-600 dark:text-neutral-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-medium"
+                >
+                  Log In
+                </Button>
+              </Link>
+              <Link href="/signup">
+                <Button
+                  size="sm"
+                  className="bg-brand-600 hover:bg-brand-700 text-white font-medium shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-brand-500/10"
+                >
+                  Get Started Free
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile & Tablet View Toggle & Sheet Menu */}
@@ -335,22 +372,33 @@ export function Header() {
                 </nav>
               </div>
 
-              {/* Action Buttons Block: Primary CTA first, then Log In */}
+              {/* Action Buttons Block: Dashboard link when signed in, otherwise Primary CTA + Log In */}
               <div className="pt-6 border-t border-neutral-100 dark:border-neutral-800 flex flex-col space-y-3">
-                <Link href="/signup" onClick={() => setMobileMenuOpen(false)}>
-                  <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white justify-center shadow-sm font-semibold h-11">
-                    Get Started Free
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </Link>
-                <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-center text-neutral-700 dark:text-neutral-300 h-11 font-medium border-neutral-200 dark:border-neutral-800"
-                  >
-                    Log In
-                  </Button>
-                </Link>
+                {mounted && isAuthenticated ? (
+                  <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+                    <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white justify-center shadow-sm font-semibold h-11">
+                      Go to Dashboard
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </Link>
+                ) : (
+                  <>
+                    <Link href="/signup" onClick={() => setMobileMenuOpen(false)}>
+                      <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white justify-center shadow-sm font-semibold h-11">
+                        Get Started Free
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </Link>
+                    <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-center text-neutral-700 dark:text-neutral-300 h-11 font-medium border-neutral-200 dark:border-neutral-800"
+                      >
+                        Log In
+                      </Button>
+                    </Link>
+                  </>
+                )}
               </div>
             </SheetContent>
           </Sheet>

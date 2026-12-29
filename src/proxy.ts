@@ -1,14 +1,27 @@
-import { createServerClient } from "@supabase/auth-helpers-nextjs";
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { appMode } from "@/config/app-mode";
 
+function getSafeRedirectPath(value: string | null): string | null {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+    return null;
+  }
+  return value;
+}
+
 export async function proxy(req: NextRequest) {
   let response = NextResponse.next({
-    request: {
-      headers: req.headers,
-    },
+    request: req,
   });
+
+  const redirectWithCookies = (url: URL) => {
+    const redirectResponse = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie);
+    });
+    return redirectResponse;
+  };
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -35,20 +48,71 @@ export async function proxy(req: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = req.nextUrl;
+  const { pathname, searchParams } = req.nextUrl;
 
   // In self-hosted mode (marketing disabled), route root directly into the app
   if (!appMode.features.marketing && pathname === "/") {
     const redirectUrl = req.nextUrl.clone();
     redirectUrl.pathname = user ? "/dashboard" : "/login";
-    return NextResponse.redirect(redirectUrl);
+    return redirectWithCookies(redirectUrl);
   }
 
   // Block billing settings route when billing is disabled
   if (!appMode.features.billing && pathname.startsWith("/dashboard/settings/billing")) {
     const redirectUrl = req.nextUrl.clone();
     redirectUrl.pathname = "/dashboard";
-    return NextResponse.redirect(redirectUrl);
+    return redirectWithCookies(redirectUrl);
+  }
+
+  // Redirect already-authenticated users away from /login and /signup
+  const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const hasInviteOrError = searchParams.has("token") || searchParams.has("error");
+
+  if (user && isAuthPage && !hasInviteOrError) {
+    const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (mfaData && mfaData.currentLevel === "aal1" && mfaData.nextLevel === "aal2") {
+      const redirectUrl = req.nextUrl.clone();
+      redirectUrl.pathname = "/2fa-verify";
+      redirectUrl.search = "";
+      return redirectWithCookies(redirectUrl);
+    }
+
+    const safeTarget =
+      getSafeRedirectPath(searchParams.get("next")) ||
+      getSafeRedirectPath(searchParams.get("redirectedFrom"));
+
+    if (safeTarget?.startsWith("/accept-invite")) {
+      return redirectWithCookies(new URL(safeTarget, req.url));
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("onboarding_completed, approval_status")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const isApproved = profile?.approval_status === "approved";
+    const isOnboarded = profile?.onboarding_completed ?? false;
+
+    const redirectUrl = req.nextUrl.clone();
+    redirectUrl.search = "";
+
+    if (!isApproved) {
+      redirectUrl.pathname = "/pending-approval";
+      return redirectWithCookies(redirectUrl);
+    }
+
+    if (!isOnboarded) {
+      redirectUrl.pathname = "/onboarding";
+      return redirectWithCookies(redirectUrl);
+    }
+
+    if (safeTarget) {
+      return redirectWithCookies(new URL(safeTarget, req.url));
+    }
+
+    redirectUrl.pathname = "/dashboard";
+    return redirectWithCookies(redirectUrl);
   }
 
   // Define paths that require authentication
@@ -62,8 +126,9 @@ export async function proxy(req: NextRequest) {
   if (isProtectedPath && !user) {
     const redirectUrl = req.nextUrl.clone();
     redirectUrl.pathname = "/login";
-    redirectUrl.searchParams.set("redirectedFrom", pathname);
-    return NextResponse.redirect(redirectUrl);
+    redirectUrl.search = "";
+    redirectUrl.searchParams.set("redirectedFrom", `${pathname}${req.nextUrl.search}`);
+    return redirectWithCookies(redirectUrl);
   }
 
   // If user is logged in, check 2FA, admin approval, and onboarding status for routing
@@ -73,7 +138,7 @@ export async function proxy(req: NextRequest) {
     if (mfaData && mfaData.currentLevel === "aal1" && mfaData.nextLevel === "aal2") {
       const redirectUrl = req.nextUrl.clone();
       redirectUrl.pathname = "/2fa-verify";
-      return NextResponse.redirect(redirectUrl);
+      return redirectWithCookies(redirectUrl);
     }
 
     const { data: profile } = await supabase
@@ -91,7 +156,7 @@ export async function proxy(req: NextRequest) {
       if (!isPlatformAdmin) {
         const redirectUrl = req.nextUrl.clone();
         redirectUrl.pathname = isApproved ? "/dashboard" : "/pending-approval";
-        return NextResponse.redirect(redirectUrl);
+        return redirectWithCookies(redirectUrl);
       }
       return response;
     }
@@ -100,28 +165,28 @@ export async function proxy(req: NextRequest) {
     if (!isApproved && (pathname.startsWith("/dashboard") || pathname.startsWith("/onboarding"))) {
       const redirectUrl = req.nextUrl.clone();
       redirectUrl.pathname = "/pending-approval";
-      return NextResponse.redirect(redirectUrl);
+      return redirectWithCookies(redirectUrl);
     }
 
     // Approved users visiting /pending-approval -> /onboarding or /dashboard
     if (isApproved && pathname.startsWith("/pending-approval")) {
       const redirectUrl = req.nextUrl.clone();
       redirectUrl.pathname = isOnboarded ? "/dashboard" : "/onboarding";
-      return NextResponse.redirect(redirectUrl);
+      return redirectWithCookies(redirectUrl);
     }
 
     // First-time approved user trying to access /dashboard -> Redirect to /onboarding
     if (isApproved && !isOnboarded && pathname.startsWith("/dashboard")) {
       const redirectUrl = req.nextUrl.clone();
       redirectUrl.pathname = "/onboarding";
-      return NextResponse.redirect(redirectUrl);
+      return redirectWithCookies(redirectUrl);
     }
 
     // Already onboarded approved user trying to access /onboarding -> Redirect to /dashboard
     if (isApproved && isOnboarded && pathname.startsWith("/onboarding")) {
       const redirectUrl = req.nextUrl.clone();
       redirectUrl.pathname = "/dashboard";
-      return NextResponse.redirect(redirectUrl);
+      return redirectWithCookies(redirectUrl);
     }
   }
 
