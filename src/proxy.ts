@@ -50,10 +50,14 @@ export async function proxy(req: NextRequest) {
 
   const { pathname, searchParams } = req.nextUrl;
 
-  // In self-hosted mode (marketing disabled), route root directly into the app
-  if (!appMode.features.marketing && pathname === "/") {
+  const isRoot = pathname === "/";
+  const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const hasInviteOrError = searchParams.has("token") || searchParams.has("error");
+
+  // In self-hosted mode (marketing disabled), route unauthenticated root requests to login
+  if (!appMode.features.marketing && isRoot && !user) {
     const redirectUrl = req.nextUrl.clone();
-    redirectUrl.pathname = user ? "/dashboard" : "/login";
+    redirectUrl.pathname = "/login";
     return redirectWithCookies(redirectUrl);
   }
 
@@ -64,11 +68,9 @@ export async function proxy(req: NextRequest) {
     return redirectWithCookies(redirectUrl);
   }
 
-  // Redirect already-authenticated users away from /login and /signup
-  const isAuthPage = pathname === "/login" || pathname === "/signup";
-  const hasInviteOrError = searchParams.has("token") || searchParams.has("error");
-
-  if (user && isAuthPage && !hasInviteOrError) {
+  // In both SaaS and self-hosted modes, redirect already-authenticated users
+  // from /, /login, and /signup directly into the app
+  if (user && (isRoot || (isAuthPage && !hasInviteOrError))) {
     const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (mfaData && mfaData.currentLevel === "aal1" && mfaData.nextLevel === "aal2") {
       const redirectUrl = req.nextUrl.clone();
@@ -77,9 +79,10 @@ export async function proxy(req: NextRequest) {
       return redirectWithCookies(redirectUrl);
     }
 
-    const safeTarget =
-      getSafeRedirectPath(searchParams.get("next")) ||
-      getSafeRedirectPath(searchParams.get("redirectedFrom"));
+    const safeTarget = isAuthPage
+      ? getSafeRedirectPath(searchParams.get("next")) ||
+        getSafeRedirectPath(searchParams.get("redirectedFrom"))
+      : null;
 
     if (safeTarget?.startsWith("/accept-invite")) {
       return redirectWithCookies(new URL(safeTarget, req.url));
